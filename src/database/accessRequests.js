@@ -59,9 +59,13 @@ export function findStatus(id, fingerprint) {
     );
 }
 
-export function listRecent() {
+export function listForAdmin() {
     return getDatabase().all(
-        'SELECT * FROM access_requests ORDER BY created DESC, rowid DESC LIMIT 500'
+        `SELECT id, fingerprint, display_name, email, description, state,
+                publisher_id, notes, created
+            FROM access_requests
+            ORDER BY created DESC, rowid DESC
+            LIMIT 500`
     );
 }
 

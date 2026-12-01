@@ -57,7 +57,17 @@ restricted. Do not publish this port or forward it through a public proxy.
 fly proxy 8788:8788 --bind-addr 127.0.0.1
 ```
 
-Open **http://127.0.0.1:8788/admin** and enter your token. Keep this exact local
+Open **http://127.0.0.1:8788/admin** and enter your token. The administration
+application loads Shoelace from the registry itself, so it works under its strict
+Content Security Policy without any third-party requests.
+
+To mark your own publisher account in the admin UI (a "you" tag, a "My extensions"
+link, and batch approval of your own submissions from the overview), set its
+publisher ID, which is shown on its page under Publishers:
+
+```sh
+fly secrets set REGISTRY_ADMIN_PUBLISHER_ID=<publisher id>
+``` Keep this exact local
 port and address: the adapter uses it for origin validation. The Fly proxy
 connection provides private transport. Ordinary local development via
 `npm start` retains the existing loopback-only behavior.

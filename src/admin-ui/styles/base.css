@@ -1,0 +1,72 @@
+* {
+    box-sizing: border-box;
+}
+
+body {
+    --reg-border: var(--sl-color-neutral-200);
+    margin: 0;
+    min-height: 100vh;
+    font-family: var(--sl-font-sans);
+    font-size: var(--sl-font-size-medium);
+    background: var(--cm-workspace);
+    color: var(--cm-text);
+}
+
+reg-app:not(:defined) {
+    display: none;
+}
+
+a {
+    color: var(--cm-accent);
+    text-decoration: none;
+}
+
+a:hover {
+    text-decoration: underline;
+}
+
+code,
+pre {
+    font-family: var(--sl-font-mono);
+    font-size: 0.9em;
+}
+
+pre {
+    margin: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+h1, h2, h3 {
+    margin: 0;
+    font-weight: var(--sl-font-weight-semibold);
+    line-height: var(--sl-line-height-dense);
+}
+
+h1 { font-size: var(--sl-font-size-x-large); }
+h2 { font-size: var(--sl-font-size-large); }
+h3 { font-size: var(--sl-font-size-medium); }
+
+p {
+    margin: 0;
+    line-height: var(--sl-line-height-normal);
+}
+
+small {
+    font-size: var(--sl-font-size-small);
+    color: var(--sl-color-neutral-600);
+}
+
+ins {
+    text-decoration: none;
+    background: color-mix(in srgb, var(--sl-color-success-500) 22%, transparent);
+}
+
+del {
+    background: color-mix(in srgb, var(--sl-color-danger-500) 22%, transparent);
+}
+
+/* Shoelace hosts set their own display, which would otherwise override [hidden]. */
+[hidden] {
+    display: none !important;
+}

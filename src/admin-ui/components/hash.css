@@ -1,0 +1,15 @@
+reg-hash {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    max-width: 100%;
+
+    & code {
+        color: var(--sl-color-neutral-700);
+        overflow-wrap: anywhere;
+    }
+
+    & sl-copy-button::part(button) {
+        padding: 2px 4px;
+    }
+}

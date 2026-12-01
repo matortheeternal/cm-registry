@@ -1,0 +1,25 @@
+reg-bulk-actions {
+    position: sticky;
+    bottom: var(--sl-spacing-large);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: var(--sl-spacing-medium);
+    padding: var(--sl-spacing-small) var(--sl-spacing-small) var(--sl-spacing-small) var(--sl-spacing-large);
+    background: var(--sl-color-neutral-0);
+    border: 1px solid var(--cm-accent);
+    border-radius: var(--sl-border-radius-large);
+    box-shadow: var(--sl-shadow-x-large);
+    transition: opacity var(--sl-transition-fast), translate var(--sl-transition-fast);
+
+    &:not([count]),
+    &[count="0"] {
+        opacity: 0;
+        translate: 0 0.5rem;
+        pointer-events: none;
+    }
+
+    & strong {
+        flex: 1;
+    }
+}

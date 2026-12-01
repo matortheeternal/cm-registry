@@ -1,0 +1,14 @@
+reg-artifact-review {
+    display: contents;
+
+    & [data-match] {
+        display: flex;
+        align-items: center;
+        gap: var(--sl-spacing-x-small);
+        font-size: var(--sl-font-size-small);
+    }
+
+    & [data-match="match"] { color: var(--sl-color-success-600); }
+    & [data-match="mismatch"] { color: var(--sl-color-danger-600); }
+    & [data-match="empty"] { color: var(--sl-color-neutral-600); }
+}

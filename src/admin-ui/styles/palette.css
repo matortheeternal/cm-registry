@@ -1,0 +1,16 @@
+/* Card Magician's classic palette, so the registry and the app read as one product. */
+[data-appearance-theme="classic"][data-appearance-scheme="light"] {
+    --cm-workspace: #f6f7f9;
+    --cm-panel: #ffffff;
+    --cm-text: #171a21;
+    --cm-accent: #115b90;
+    color-scheme: light;
+}
+
+[data-appearance-theme="classic"][data-appearance-scheme="dark"] {
+    --cm-workspace: #111111;
+    --cm-panel: #1c1c1f;
+    --cm-text: #f0f0f5;
+    --cm-accent: #29b6ec;
+    color-scheme: dark;
+}

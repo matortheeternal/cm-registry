@@ -1,0 +1,21 @@
+reg-login form {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sl-spacing-medium);
+    width: min(26rem, calc(100vw - 2rem));
+    padding: var(--sl-spacing-x-large);
+    background: var(--cm-panel);
+    border: 1px solid var(--reg-border);
+    border-radius: var(--sl-border-radius-large);
+
+    & header {
+        display: flex;
+        align-items: center;
+        gap: var(--sl-spacing-small);
+
+        & sl-icon {
+            font-size: 1.6rem;
+            color: var(--cm-accent);
+        }
+    }
+}

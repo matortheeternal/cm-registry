@@ -1,0 +1,106 @@
+.table-wrap {
+    background: var(--cm-panel);
+    border: 1px solid var(--reg-border);
+    border-radius: var(--sl-border-radius-large);
+    overflow-x: auto;
+}
+
+.panel .table-wrap {
+    border-radius: var(--sl-border-radius-medium);
+}
+
+table.data {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--sl-font-size-small);
+
+    & th,
+    & td {
+        padding: var(--sl-spacing-small) var(--sl-spacing-medium);
+        text-align: left;
+        vertical-align: middle;
+        border-bottom: 1px solid var(--reg-border);
+        white-space: nowrap;
+    }
+
+    & th {
+        background: var(--sl-color-neutral-50);
+        font-weight: var(--sl-font-weight-semibold);
+        color: var(--sl-color-neutral-600);
+        font-size: var(--sl-font-size-x-small);
+        letter-spacing: var(--sl-letter-spacing-loose);
+        text-transform: uppercase;
+    }
+
+    & tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    & tbody tr:hover {
+        background: var(--sl-color-neutral-50);
+    }
+
+    & tbody tr:has(sl-checkbox[checked]) {
+        background: color-mix(in srgb, var(--cm-accent) 9%, transparent);
+    }
+
+    & .wrap {
+        white-space: normal;
+        min-width: 16rem;
+    }
+
+    & .select {
+        width: 1%;
+        padding-right: 0;
+    }
+
+    & .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+    }
+
+    & .row-actions {
+        width: 1%;
+        text-align: right;
+    }
+
+    & td a strong {
+        color: var(--cm-text);
+    }
+
+    & td small {
+        display: block;
+    }
+}
+
+/* Shown in place of the table when no rows exist or none match the filters. */
+.empty-state {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--sl-spacing-x-small);
+    padding: var(--sl-spacing-2x-large);
+    color: var(--sl-color-neutral-600);
+    text-align: center;
+
+    & sl-icon {
+        font-size: 2rem;
+    }
+}
+
+.table-wrap.is-empty {
+    & .empty-state {
+        display: flex;
+    }
+
+    & table {
+        display: none;
+    }
+}
+
+/* Counts below results, matching Card Magician's "Showing x / y" convention. */
+.status-bar {
+    padding: 0 var(--sl-spacing-2x-small);
+    font-size: var(--sl-font-size-small);
+    color: var(--sl-color-neutral-600);
+}

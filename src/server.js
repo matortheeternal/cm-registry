@@ -11,6 +11,8 @@ const db = initializeDatabase(resolve(directory, 'registry.sqlite'));
 const app = createApp({
     storage: new FileStorage(resolve(directory, 'artifacts')),
     adminToken: process.env.REGISTRY_ADMIN_TOKEN,
+    // Marks the administrator's own publisher account in the admin UI.
+    adminPublisherId: process.env.REGISTRY_ADMIN_PUBLISHER_ID || null,
     allowLocalHTTP: true,
     onError: event => console.error(JSON.stringify(event))
 });

@@ -22,6 +22,7 @@ export function createApp({
     adminToken,
     allowLocalHTTP = false,
     adminId = 'local-admin',
+    adminPublisherId = null,
     onError = () => {}
 }) {
     if (typeof adminToken !== 'string' || adminToken.length < 32)
@@ -34,6 +35,7 @@ export function createApp({
     const publisher = createPublisherMiddleware();
     const admin = {
         id: adminId,
+        publisherId: adminPublisherId,
         middleware: createAdminMiddleware({ adminToken, allowLocalHTTP }),
         audit: createAuditor(adminId)
     };

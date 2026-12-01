@@ -207,10 +207,12 @@ test('approval and rejection return stable states and are safe to repeat', async
     assert.deepEqual(await registry.register(approvedKey), {
         id: approvedRequest.id, state: 'approved', notes: ''
     });
-    const overview = await (await registry.admin('overview')).json();
-    assert.equal(overview.publishers.length, 1);
-    assert.equal(overview.keys.length, 1);
-    assert.equal(overview.audit.filter(event => event.action === 'access.approve').length, 1);
-    assert.equal(overview.audit.filter(event => event.action === 'access.reject').length, 1);
+    const { publishers } = await (await registry.admin('publishers')).json();
+    assert.equal(publishers.length, 1);
+    const { keys } = await (await registry.admin('publishers/' + publishers[0].id)).json();
+    assert.equal(keys.length, 1);
+    const { events } = await (await registry.admin('audit')).json();
+    assert.equal(events.filter(event => event.action === 'access.approve').length, 1);
+    assert.equal(events.filter(event => event.action === 'access.reject').length, 1);
     assert.deepEqual(registry.errors, []);
 });

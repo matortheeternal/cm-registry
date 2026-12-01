@@ -1,0 +1,20 @@
+.muted {
+    color: var(--sl-color-neutral-600);
+}
+
+.tag {
+    display: inline-block;
+    padding: 0 var(--sl-spacing-x-small);
+    border: 1px solid var(--reg-border);
+    border-radius: var(--sl-border-radius-pill);
+    font-size: var(--sl-font-size-x-small);
+    font-weight: var(--sl-font-weight-normal);
+    line-height: 1.6;
+    color: var(--sl-color-neutral-700);
+    vertical-align: middle;
+}
+
+.tag.you {
+    border-color: var(--cm-accent);
+    color: var(--cm-accent);
+}

@@ -1,0 +1,15 @@
+reg-table-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--sl-spacing-small);
+
+    & sl-input {
+        flex: 1;
+        min-width: 16rem;
+    }
+
+    & sl-select {
+        width: 11rem;
+    }
+}

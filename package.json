@@ -16,6 +16,7 @@
     "client": "node scripts/client.js"
   },
   "dependencies": {
+    "@shoelace-style/shoelace": "^2.20.1",
     "fflate": "^0.8.3",
     "hono": "^4.13.16",
     "http-message-sig": "^0.3.0",

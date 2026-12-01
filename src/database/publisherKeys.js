@@ -31,9 +31,13 @@ export function findRevocation(fingerprint) {
     );
 }
 
-export function listRecent() {
+export function listForPublisher(publisherId) {
     return getDatabase().all(
-        'SELECT * FROM publisher_keys ORDER BY created DESC, rowid DESC LIMIT 1000'
+        `SELECT fingerprint, label, revoked, created
+            FROM publisher_keys
+            WHERE publisher_id = ?
+            ORDER BY revoked IS NOT NULL, created DESC, rowid DESC`,
+        publisherId
     );
 }
 

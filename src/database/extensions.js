@@ -39,6 +39,35 @@ export function searchPublished({ type, query, limit, offset }) {
     );
 }
 
+// Empty filters match every extension.
+export function listForAdmin({ publisherId = '', id = '' } = {}) {
+    return getDatabase().all(
+        `SELECT e.*, p.display_name publisher_name, (
+                SELECT count(*) FROM extension_versions v WHERE v.extension_id = e.id
+            ) version_count, (
+                SELECT MAX(v.published) FROM extension_versions v WHERE v.extension_id = e.id
+            ) updated, (
+                SELECT MIN(v.published) FROM extension_versions v WHERE v.extension_id = e.id
+            ) first_published, (
+                SELECT count(*) FROM submissions s
+                WHERE s.extension_id = e.id AND s.state = 'pending_review'
+            ) pending_count
+            FROM extensions e
+            JOIN publishers p ON p.id = e.publisher_id
+            WHERE (? = '' OR e.publisher_id = ?) AND (? = '' OR e.id = ?)
+            ORDER BY e.id
+            LIMIT 1000`,
+        publisherId,
+        publisherId,
+        id,
+        id
+    );
+}
+
+export function count() {
+    return getDatabase().get('SELECT count(*) count FROM extensions').count;
+}
+
 export function createIfAbsent({ id, publisherId, type, metadata }) {
     return getDatabase().run(
         `INSERT INTO extensions (id, publisher_id, type, metadata)

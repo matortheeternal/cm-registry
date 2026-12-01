@@ -1,7 +1,26 @@
 import { getDatabase } from './connection.js';
 
-export function listRecent() {
-    return getDatabase().all('SELECT * FROM submissions ORDER BY created DESC, rowid DESC LIMIT 500');
+// Empty filters match every submission.
+export function listForAdmin({ publisherId = '', extensionId = '' } = {}) {
+    return getDatabase().all(
+        `SELECT s.*, p.display_name publisher_name
+            FROM submissions s
+            JOIN publishers p ON p.id = s.publisher_id
+            WHERE (? = '' OR s.publisher_id = ?)
+                AND (? = '' OR s.extension_id = ?)
+            ORDER BY s.created DESC, s.rowid DESC
+            LIMIT 1000`,
+        publisherId,
+        publisherId,
+        extensionId,
+        extensionId
+    );
+}
+
+export function countPendingReview() {
+    return getDatabase().get(
+        'SELECT count(*) count FROM submissions WHERE state=\'pending_review\''
+    ).count;
 }
 
 export function findById(id) {

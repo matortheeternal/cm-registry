@@ -5,10 +5,10 @@ import { signRequest } from '../src/auth.js';
 
 test('admin auth boundary, CSRF, size limits, HTTPS, private errors and audit events', async t => {
     const f = fixture(t);
-    assert.equal((await f.fetch('/v1/admin/overview')).status, 401);
+    assert.equal((await f.fetch('/v1/admin/summary')).status, 401);
     assert.equal(
         (
-            await f.fetch('/v1/admin/overview', {
+            await f.fetch('/v1/admin/summary', {
                 headers: { authorization: 'Bearer bad' }
             })
         ).status,
@@ -23,7 +23,7 @@ test('admin auth boundary, CSRF, size limits, HTTPS, private errors and audit ev
     const http = await f.app.fetch(new Request('http://example.com/v1/extensions'));
     assert.equal(http.status, 400);
     const adminRemote = await f.app.fetch(
-        new Request('https://example.com/v1/admin/overview')
+        new Request('https://example.com/v1/admin/summary')
     );
     assert.equal(adminRemote.status, 403);
     assert.equal(
@@ -42,9 +42,9 @@ test('admin auth boundary, CSRF, size limits, HTTPS, private errors and audit ev
     const key = await keypair();
     await f.approve(key);
     const slot = await submission(f, key);
-    const overview = await (await f.admin('overview')).json();
-    assert.ok(overview.audit.some(a => a.action === 'access.approve'));
-    assert.ok(overview.audit.some(a => a.target === slot.details.id));
+    const { events } = await (await f.admin('audit')).json();
+    assert.ok(events.some(a => a.action === 'access.approve'));
+    assert.ok(events.some(a => a.target.id === slot.details.id));
     const r = await f.fetch('/unknown');
     assert.equal(r.status, 404);
     assert.ok(r.headers.get('x-request-id'));

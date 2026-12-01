@@ -1,0 +1,42 @@
+reg-bulk-review sl-dialog {
+    --width: 36rem;
+
+    &::part(body) {
+        display: flex;
+        flex-direction: column;
+        gap: var(--sl-spacing-medium);
+    }
+
+    & ul {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        max-height: 18rem;
+        overflow-y: auto;
+        border: 1px solid var(--reg-border);
+        border-radius: var(--sl-border-radius-medium);
+    }
+
+    & li {
+        display: grid;
+        grid-template-columns: 1.25rem minmax(0, 1fr) auto;
+        align-items: center;
+        gap: var(--sl-spacing-small);
+        padding: var(--sl-spacing-x-small) var(--sl-spacing-small);
+        border-bottom: 1px solid var(--reg-border);
+        font-size: var(--sl-font-size-small);
+
+        &:last-child {
+            border-bottom: none;
+        }
+
+        & span small {
+            display: block;
+        }
+    }
+
+    & [data-result="pending"] sl-icon { color: var(--sl-color-neutral-400); }
+    & [data-result="success"] sl-icon { color: var(--sl-color-success-600); }
+    & [data-result="error"] sl-icon,
+    & [data-result="error"] > small { color: var(--sl-color-danger-600); }
+}

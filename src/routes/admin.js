@@ -1,9 +1,6 @@
 import * as accessRequests from '../database/accessRequests.js';
-import * as auditEvents from '../database/auditEvents.js';
-import * as extensionVersions from '../database/extensionVersions.js';
 import * as publisherKeys from '../database/publisherKeys.js';
 import * as publishers from '../database/publishers.js';
-import * as submissionQueries from '../database/submissions.js';
 import { transaction } from '../database/connection.js';
 import { z } from 'zod';
 import { randomUUID } from 'node:crypto';
@@ -17,12 +14,9 @@ import {
     PublishingKeyNotFound,
     ReviewRequestNotFound
 } from '../errors.js';
-import { adminHTML, adminJS } from '../admin-ui.js';
+import { registerAdminAssetRoutes } from '../adminAssets.js';
 import { registerReviewRoutes } from './reviews.js';
-
-const JS_CONTENT = {
-    'Content-Type': 'text/javascript; charset=utf-8'
-};
+import { registerAdminViewRoutes } from './adminViews.js';
 
 const stateSchema = z.object({ state: z.enum(['active', 'suspended']) }).strict();
 const keySchema = z.object({
@@ -31,10 +25,9 @@ const keySchema = z.object({
 }).strict();
 
 export function registerAdminRoutes(app, { storage, admin, submissions }) {
-    app.get('/admin', showAdmin);
-    app.get('/admin/app.js', showAdminScript);
+    registerAdminAssetRoutes(app);
     app.use('/v1/admin/*', admin.middleware);
-    app.get('/v1/admin/overview', overview);
+    registerAdminViewRoutes(app, { admin });
     app.post('/v1/admin/access-requests/:id/approve',
         context => approveApplication(context, admin));
     app.post('/v1/admin/access-requests/:id/reject',
@@ -44,37 +37,6 @@ export function registerAdminRoutes(app, { storage, admin, submissions }) {
     app.post('/v1/admin/keys/:fingerprint/revoke', context => revokeKey(context, admin));
     app.post('/v1/admin/publishers/:id/keys', context => recoverKey(context, admin));
     registerReviewRoutes(app, { storage, admin, submissions });
-}
-
-function showAdmin(context) {
-    context.header(
-        'Content-Security-Policy',
-        [
-            `default-src 'none'`,
-            `script-src 'self'`,
-            `style-src 'unsafe-inline'`,
-            `connect-src 'self'`,
-            `base-uri 'none'`,
-            `frame-ancestors 'none'`,
-            `form-action 'self'`
-        ].join('; ')
-    );
-    return context.html(adminHTML);
-}
-
-function showAdminScript(context) {
-    return context.body(adminJS, 200, JS_CONTENT);
-}
-
-function overview(context) {
-    return context.json({
-        accessRequests: accessRequests.listRecent(),
-        publishers: publishers.listRecent(),
-        keys: publisherKeys.listRecent(),
-        submissions: submissionQueries.listRecent(),
-        versions: extensionVersions.listRecent(),
-        audit: auditEvents.listRecent()
-    });
 }
 
 function approveApplication(context, admin) {

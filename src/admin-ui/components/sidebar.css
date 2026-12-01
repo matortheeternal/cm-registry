@@ -1,0 +1,86 @@
+reg-sidebar {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    gap: var(--sl-spacing-medium);
+    padding: var(--sl-spacing-medium);
+    background: var(--cm-panel);
+    border-right: 1px solid var(--reg-border);
+    overflow-y: auto;
+
+    & header {
+        display: flex;
+        align-items: center;
+        gap: var(--sl-spacing-x-small);
+        padding: var(--sl-spacing-2x-small) var(--sl-spacing-x-small);
+
+        & sl-icon {
+            font-size: 1.4rem;
+            color: var(--cm-accent);
+        }
+    }
+
+    & nav {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    & nav h3 {
+        margin: var(--sl-spacing-medium) var(--sl-spacing-x-small) var(--sl-spacing-2x-small);
+        font-size: var(--sl-font-size-x-small);
+        letter-spacing: var(--sl-letter-spacing-loose);
+        text-transform: uppercase;
+        color: var(--sl-color-neutral-500);
+    }
+
+    & nav a {
+        display: flex;
+        align-items: center;
+        gap: var(--sl-spacing-small);
+        padding: var(--sl-spacing-x-small) var(--sl-spacing-small);
+        border-radius: var(--sl-border-radius-medium);
+        color: inherit;
+        text-decoration: none;
+
+        &:hover {
+            background: var(--sl-color-neutral-100);
+        }
+
+        &[aria-current="page"] {
+            background: color-mix(in srgb, var(--cm-accent) 16%, transparent);
+            color: var(--cm-accent);
+            font-weight: var(--sl-font-weight-semibold);
+        }
+
+        & sl-badge {
+            margin-left: auto;
+        }
+    }
+
+    & footer {
+        margin-top: auto;
+        display: flex;
+        align-items: center;
+        gap: var(--sl-spacing-x-small);
+        padding-top: var(--sl-spacing-small);
+        border-top: 1px solid var(--reg-border);
+
+        & small {
+            flex: 1;
+            min-width: 0;
+            overflow-wrap: anywhere;
+        }
+    }
+}
+
+@media (max-width: 60rem) {
+    reg-sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--reg-border);
+    }
+}

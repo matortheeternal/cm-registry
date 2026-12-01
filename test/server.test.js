@@ -144,12 +144,12 @@ test('Fly adapter verifies public signatures and isolates administration on its 
         displayName: 'Fly author', description: 'Public HTTPS signature test'
     });
     assert.equal((await client.accessStatus(application.id)).state, 'pending');
-    for (const path of ['/admin', '/admin/app.js', '/v1/admin/overview'])
+    for (const path of ['/admin', '/admin/ui/main.js', '/admin/vendor/shoelace/shoelace-autoloader.js', '/v1/admin/summary'])
         assert.equal((await fetch(origin + path, {
             headers: { authorization: 'Bearer ' + token, host: '127.0.0.1' }
         })).status, 404);
-    assert.equal((await fetch(adminOrigin + '/v1/admin/overview')).status, 401);
-    assert.equal((await fetch(adminOrigin + '/v1/admin/overview', {
+    assert.equal((await fetch(adminOrigin + '/v1/admin/summary')).status, 401);
+    assert.equal((await fetch(adminOrigin + '/v1/admin/summary', {
         headers: { authorization: 'Bearer ' + token }
     })).status, 200);
     assert.equal((await fetch(adminOrigin + '/v1/admin/access-requests/' + application.id + '/approve', {

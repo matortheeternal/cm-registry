@@ -1,9 +1,7 @@
 import { getDatabase } from './connection.js';
 
-export function listRecent() {
-    return getDatabase().all(
-        'SELECT * FROM extension_versions ORDER BY published DESC LIMIT 1000'
-    );
+export function listVersionNumbers() {
+    return getDatabase().all('SELECT extension_id, version, state FROM extension_versions');
 }
 
 export function listForExtension(extensionId) {

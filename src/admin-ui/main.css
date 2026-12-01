@@ -1,0 +1,12 @@
+@import url("./styles/palette.css");
+@import url("./styles/base.css");
+@import url("./styles/layout.css");
+@import url("./styles/tables.css");
+@import url("./styles/utilities.css");
+@import url("./components/sidebar.css");
+@import url("./components/login.css");
+@import url("./components/tableFilter.css");
+@import url("./components/bulkActions.css");
+@import url("./components/bulkReview.css");
+@import url("./components/artifactReview.css");
+@import url("./components/hash.css");
