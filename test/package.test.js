@@ -14,15 +14,30 @@ function bad(entries, code) {
 test('supports all four existing extension types, legacy versions and compatibility metadata', () => {
     for (const type of ['game', 'cardpart', 'template', 'exporter']) {
         const r = inspectPackage(
-            archive('magic/M15/Card', '0.1', type, { compatibility: { app: '>=0.1.0' } })
+            archive('magic/M15/Card', '0.1', type, {
+                compatibility: { cardMagician: '^1.3.0' }
+            })
         );
         assert.equal(r.type, type);
         assert.equal(r.version, '0.1.0');
-        assert.equal(r.metadata.compatibility.app, '>=0.1.0');
+        assert.equal(r.metadata.compatibility.cardMagician, '^1.3.0');
     }
     for (const version of ['1', 'v1.0.0', '1.02', '1.0.0.0', 'nonsense'])
         assert.throws(() => versionOf(version));
     assert.equal(versionOf('1.0.0-beta.1'), '1.0.0-beta.1');
+});
+test('rejects compatibility requirements the application cannot check', () => {
+    for (const compatibility of [
+        { app: '>=0.1.0' },
+        { cardMagician: '^1.3.0', other: '*' },
+        { cardMagician: 'not a range' },
+        { cardMagician: 3 }
+    ]) {
+        assert.throws(
+            () => inspectPackage(archive('demo', '1.0.0', 'game', { compatibility })),
+            e => e.code === 'invalid_package'
+        );
+    }
 });
 test('rejects traversal, absolute paths, wrong roots, multi-extension archives, executable content', () => {
     for (const name of [

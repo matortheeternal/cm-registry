@@ -23,6 +23,9 @@ const manifests = {
     'template.json': { type: 'template', folder: 'templates' },
     'game.json': { type: 'game', folder: 'games' }
 };
+const rangeSchema = z.string().max(200)
+    .refine(range => semver.validRange(range) !== null);
+const compatibilitySchema = z.object({ cardMagician: rangeSchema }).strict();
 const metadataSchema = z
     .object({
         id: idSchema,
@@ -31,7 +34,7 @@ const metadataSchema = z
         label: z.string().max(200).optional(),
         description: z.string().max(4000).optional(),
         gameId: idSchema.optional(),
-        compatibility: z.record(z.string(), z.string().max(200)).optional()
+        compatibility: compatibilitySchema.optional()
     })
     .passthrough();
 
