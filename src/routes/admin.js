@@ -16,6 +16,7 @@ import {
 } from '../errors.js';
 import { registerAdminAssetRoutes } from '../adminAssets.js';
 import { registerReviewRoutes } from './reviews.js';
+import { registerRetirementRoutes } from './retirement.js';
 import { registerAdminViewRoutes } from './adminViews.js';
 
 const stateSchema = z.object({ state: z.enum(['active', 'suspended']) }).strict();
@@ -37,6 +38,7 @@ export function registerAdminRoutes(app, { storage, admin, submissions }) {
     app.post('/v1/admin/keys/:fingerprint/revoke', context => revokeKey(context, admin));
     app.post('/v1/admin/publishers/:id/keys', context => recoverKey(context, admin));
     registerReviewRoutes(app, { storage, admin, submissions });
+    registerRetirementRoutes(app, { admin });
 }
 
 function approveApplication(context, admin) {

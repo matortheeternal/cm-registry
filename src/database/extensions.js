@@ -22,6 +22,7 @@ export function searchPublished({ type, query, limit, offset }) {
             ) AS first_published
             FROM extensions e
             WHERE (? = '' OR type = ?)
+                AND e.retired IS NULL
                 AND (instr(lower(e.id), lower(?)) > 0
                     OR instr(lower(e.metadata), lower(?)) > 0)
                 AND EXISTS (
@@ -82,6 +83,27 @@ export function createIfAbsent({ id, publisherId, type, metadata }) {
 
 export function updateMetadata({ metadata, id }) {
     return getDatabase().run('UPDATE extensions SET metadata=? WHERE id=?', metadata, id);
+}
+
+export function retire({ id, retired, replacedBy, notes }) {
+    return getDatabase().run(
+        `UPDATE extensions
+            SET retired = ?, replaced_by = ?, retirement_notes = ?
+            WHERE id = ?`,
+        retired,
+        replacedBy,
+        notes,
+        id
+    );
+}
+
+export function restore(id) {
+    return getDatabase().run(
+        `UPDATE extensions
+            SET retired = NULL, replaced_by = NULL, retirement_notes = NULL
+            WHERE id = ?`,
+        id
+    );
 }
 
 export function findById(id) {

@@ -1,7 +1,8 @@
 import * as auditEvents from '../database/auditEvents.js';
 import { parseJSON, timestamp } from './format.js';
 
-const RELEASE_ACTION = /^release\./;
+// Release targets are `id@version`; extension targets are a bare id.
+const RELEASE_ACTION = /^(release|extension)\./;
 
 // Ordered by specificity; the first target kind that resolves owns the event.
 const targetKinds = [

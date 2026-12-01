@@ -36,6 +36,16 @@ function publicExtension(id) {
     return extension;
 }
 
+// Null while the extension is live; consumers should stop offering it otherwise.
+function retirement(extension) {
+    if (extension.retired === null) return null;
+    return {
+        retired: extension.retired,
+        replacedBy: extension.replaced_by,
+        notes: extension.retirement_notes
+    };
+}
+
 function publicVersion(context, row) {
     return {
         version: row.version,
@@ -96,16 +106,20 @@ function getExtension(context) {
     return cacheJSON(context, {
         id: row.id,
         type: row.type,
-        metadata: JSON.parse(row.metadata)
+        metadata: JSON.parse(row.metadata),
+        retirement: retirement(row)
     });
 }
 
 function listVersions(context) {
-    publicExtension(context.req.param('id'));
+    const extension = publicExtension(context.req.param('id'));
     const rows = extensionVersions
-        .listForExtension(context.req.param('id'))
+        .listForExtension(extension.id)
         .sort((a, b) => semver.rcompare(a.version, b.version));
-    return cacheJSON(context, { versions: rows.map(r => publicVersion(context, r)) });
+    return cacheJSON(context, {
+        retirement: retirement(extension),
+        versions: rows.map(r => publicVersion(context, r))
+    });
 }
 
 function getVersion(context) {
@@ -114,7 +128,11 @@ function getVersion(context) {
         context.req.param('version')
     );
     if (!row) throw new VersionNotFound();
-    return cacheJSON(context, publicVersion(context, row));
+    const extension = extensions.findById(row.extension_id);
+    return cacheJSON(context, {
+        ...publicVersion(context, row),
+        retirement: retirement(extension)
+    });
 }
 
 function downloadPackage(context, storage) {

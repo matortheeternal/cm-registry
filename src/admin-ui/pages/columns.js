@@ -72,7 +72,7 @@ const extensionIcon = {
 };
 const extensionName = {
     label: 'Extension',
-    render: extension => html`${extensionLink(extension.id)}${extension.name ? html`<small>${extension.name}</small>` : ''}`
+    render: extension => html`${extensionLink(extension.id)}${extension.retired ? html` <reg-state state="retired"></reg-state>` : ''}${extension.name ? html`<small>${extension.name}</small>` : ''}`
 };
 const extensionType = { label: 'Type', render: extension => extension.type };
 const extensionGame = { label: 'Game', render: extension => extension.gameId ?? muted('—') };

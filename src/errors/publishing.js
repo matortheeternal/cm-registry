@@ -160,6 +160,24 @@ export class ExtensionReserved extends Problem {
     }
 }
 
+export class ExtensionRetired extends Problem {
+    constructor() {
+        super(409, 'extension_retired', 'Extension is retired and accepts no new releases');
+    }
+}
+
+export class ExtensionNotRetired extends Problem {
+    constructor() {
+        super(409, 'extension_not_retired', 'Extension is not retired');
+    }
+}
+
+export class InvalidReplacement extends Problem {
+    constructor(message) {
+        super(409, 'invalid_replacement', message);
+    }
+}
+
 export class UploadMissing extends Problem {
     constructor() {
         super(409, 'upload_missing', 'Upload the package before finalizing');

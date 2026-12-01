@@ -6,6 +6,7 @@ import { sha256 } from './storage.js';
 import {
     ExtensionOwnershipConflict,
     ExtensionReserved,
+    ExtensionRetired,
     ExtensionTypeImmutable,
     StagedArtifactMismatch,
     SubmissionManifestMismatch,
@@ -68,6 +69,7 @@ export class Submissions {
 
 function validateExtensionOwnership(extension, publisherId, type) {
     if (!extension) return;
+    if (extension.retired !== null) throw new ExtensionRetired();
     if (extension.publisher_id !== publisherId) throw new ExtensionOwnershipConflict();
     if (extension.type !== type) throw new ExtensionTypeImmutable();
 }

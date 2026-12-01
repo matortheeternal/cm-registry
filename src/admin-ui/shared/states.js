@@ -9,6 +9,7 @@ export const states = {
     published: { variant: 'success', label: 'Published' },
     deprecated: { variant: 'warning', label: 'Deprecated' },
     revoked: { variant: 'danger', label: 'Revoked' },
+    retired: { variant: 'neutral', label: 'Retired' },
     active: { variant: 'success', label: 'Active' },
     suspended: { variant: 'danger', label: 'Suspended' }
 };
@@ -31,6 +32,7 @@ export const auditCategories = {
     submission: { icon: 'inbox' },
     access: { icon: 'person-plus' },
     release: { icon: 'tag' },
+    extension: { icon: 'archive' },
     publisher: { icon: 'people' },
     key: { icon: 'key' }
 };

@@ -6,7 +6,7 @@ import { bytes, date, relativeTime } from '../shared/format.js';
 import { paths } from '../shared/paths.js';
 import { extensionTypes } from '../shared/states.js';
 import { dataTable } from '../shared/table.js';
-import { crumbs, publisherLink } from './links.js';
+import { crumbs, extensionLink, publisherLink } from './links.js';
 import { submissionColumns, submissionRowData } from './columns.js';
 
 // Version state changes offered in each version's menu.
@@ -69,6 +69,25 @@ function pendingAlert(submissions) {
     </sl-alert>`;
 }
 
+function retirementAlert(extension) {
+    if (!extension.retired) return '';
+    return html`<sl-alert variant="neutral" open>
+        <sl-icon slot="icon" name="archive"></sl-icon>
+        <strong>Retired ${date(extension.retired)}.</strong>
+        Hidden from catalog search; new releases are refused.
+        ${extension.replacedBy ? html`Replaced by ${extensionLink(extension.replacedBy)}.` : 'No replacement.'}
+        ${extension.retirementNotes ? html`<br><small>${extension.retirementNotes}</small>` : ''}
+    </sl-alert>`;
+}
+
+function retirementButton(extension) {
+    return extension.retired
+        ? html`<sl-button size="small" variant="primary" outline data-click-action="restore">
+            <sl-icon slot="prefix" name="arrow-counterclockwise"></sl-icon>Restore</sl-button>`
+        : html`<sl-button size="small" variant="warning" outline data-click-action="retire">
+            <sl-icon slot="prefix" name="archive"></sl-icon>Retire…</sl-button>`;
+}
+
 function requirements(compatibility) {
     const entries = Object.entries(compatibility ?? {});
     if (!entries.length) return '—';
@@ -81,6 +100,48 @@ export default class ExtensionPage extends Page {
             const dropdown = event.target.closest('sl-dropdown');
             this.versionAction(dropdown.dataset.version, event.detail.item.value);
         });
+        this.handleEvents('click', {
+            retire: () => this.retire(),
+            restore: () => this.restore()
+        });
+    }
+
+    async retire() {
+        const { id } = this.data.extension;
+        const result = await ask({
+            label: `Retire ${id}?`,
+            message: 'Removes it from catalog search and refuses new releases under this ID. '
+                + 'Existing versions keep their state and stay downloadable unless revoked. This can be undone.',
+            fields: [
+                { name: 'replacedBy', label: 'Replaced by (optional)', help: 'ID of a live extension consumers should switch to.' },
+                { name: 'notes', type: 'textarea', label: 'Reason', help: 'Shown to consumers.' }
+            ],
+            confirmLabel: 'Retire',
+            variant: 'warning'
+        });
+        if (!result) return;
+        await this.perform(
+            () => api.retireExtension(id, {
+                replacedBy: result.replacedBy || null,
+                notes: result.notes ?? ''
+            }),
+            `${id} is retired.`
+        );
+    }
+
+    async restore() {
+        const { id } = this.data.extension;
+        const result = await ask({
+            label: `Restore ${id}?`,
+            message: 'It returns to catalog search if it has a published version, and accepts new releases again.',
+            fields: [{ name: 'notes', type: 'textarea', label: 'Reason' }],
+            confirmLabel: 'Restore'
+        });
+        if (!result) return;
+        await this.perform(
+            () => api.restoreExtension(id, { notes: result.notes ?? '' }),
+            `${id} is restored.`
+        );
     }
 
     load() {
@@ -115,7 +176,9 @@ export default class ExtensionPage extends Page {
                     ${extension.latestRelease ? html`<code>${extension.latestRelease.version}</code>` : ''}</h1>
                 <p>${extension.name ?? extension.id} · ${extension.type}${extension.gameId ? ` for ${extension.gameId}` : ''}
                     · by ${publisherLink(extension.publisherId, extension.publisherName)}</p>
-            </hgroup></div>
+            </hgroup>
+            <div class="actions">${retirementButton(extension)}</div></div>
+            ${retirementAlert(extension)}
             ${pendingAlert(submissions)}
             <section class="panel">
                 <header><h2>Versions</h2></header>

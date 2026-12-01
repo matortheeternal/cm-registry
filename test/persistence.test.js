@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, rmSync, existsSync, readFileSync } from 'node:fs';
+import { DatabaseSync } from 'node:sqlite';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -73,7 +74,26 @@ test('file store immutable writes; database transaction rollback and migration r
     db.close();
     const again = new Database(join(directory, 'registry.sqlite'));
     assert.equal(again.all('SELECT * FROM audit_events').length, 0);
+    assert.equal(again.get('PRAGMA user_version').user_version, 2);
     again.close();
+});
+
+test('numbered migrations upgrade a database created before they existed', t => {
+    const directory = mkdtempSync(join(tmpdir(), 'registry-db-'));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    const filename = join(directory, 'registry.sqlite');
+    const legacy = new DatabaseSync(filename);
+    legacy.exec(readFileSync(new URL('../migrations/001-initial.sql', import.meta.url), 'utf8'));
+    legacy.exec(`INSERT INTO publishers (id, display_name) VALUES ('p', 'P');
+        INSERT INTO extensions (id, publisher_id, type, metadata) VALUES ('demo', 'p', 'game', '{}');`);
+    legacy.close();
+    const db = new Database(filename);
+    assert.equal(db.get('PRAGMA user_version').user_version, 2);
+    assert.deepEqual(
+        { ...db.get('SELECT retired, replaced_by, retirement_notes FROM extensions') },
+        { retired: null, replaced_by: null, retirement_notes: null }
+    );
+    db.close();
 });
 
 test('maintenance migrates and backs up persisted data; cleanup retains pending review and release objects', t => {

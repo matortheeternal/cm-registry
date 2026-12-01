@@ -5,7 +5,9 @@ import {
 } from './database/connection.js';
 import * as auditEvents from './database/auditEvents.js';
 import { DatabaseSync } from 'node:sqlite';
-import { readFileSync, chmodSync } from 'node:fs';
+import { readFileSync, readdirSync, chmodSync } from 'node:fs';
+
+const migrations = new URL('../migrations/', import.meta.url);
 
 export class Database {
     constructor(filename = ':memory:') {
@@ -14,12 +16,29 @@ export class Database {
         this.raw.exec(
             'PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=5000;'
         );
-        this.raw.exec(
-            readFileSync(
-                new URL('../migrations/001-initial.sql', import.meta.url),
-                'utf8'
-            )
-        );
+        this.migrate();
+    }
+
+    // 001 is idempotent and always runs; later files apply once, tracked by user_version.
+    migrate() {
+        this.raw.exec(readFileSync(new URL('001-initial.sql', migrations), 'utf8'));
+        const applied = this.get('PRAGMA user_version').user_version;
+        const pending = readdirSync(migrations)
+            .map(name => ({ name, number: Number.parseInt(name, 10) }))
+            .filter(file => /^\d{3}-.+\.sql$/.test(file.name) && file.number > 1)
+            .filter(file => file.number > applied)
+            .sort((a, b) => a.number - b.number);
+        for (const file of pending) {
+            this.raw.exec('BEGIN IMMEDIATE');
+            try {
+                this.raw.exec(readFileSync(new URL(file.name, migrations), 'utf8'));
+                this.raw.exec(`PRAGMA user_version = ${file.number}`);
+                this.raw.exec('COMMIT');
+            } catch (error) {
+                this.raw.exec('ROLLBACK');
+                throw error;
+            }
+        }
     }
 
     get(sql, ...params) {

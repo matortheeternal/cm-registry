@@ -59,6 +59,10 @@ export const api = {
     registerRecoveryKey: (id, { publicKey, notes }) =>
         request(`publishers/${segment(id)}/keys`, { body: { publicKey, notes } }),
     revokeKey: fingerprint => request(`keys/${segment(fingerprint)}/revoke`, { body: {} }),
+    retireExtension: (id, { replacedBy, notes }) =>
+        request(`extensions/${segment(id)}/retire`, { body: { replacedBy, notes } }),
+    restoreExtension: (id, { notes }) =>
+        request(`extensions/${segment(id)}/restore`, { body: { notes } }),
     setVersionState: (extensionId, version, { state, notes }) =>
         request(`versions/${segment(extensionId)}/${segment(version)}`, {
             body: { state, notes }

@@ -18,6 +18,9 @@ export function extensionView(row, releases) {
         pendingCount: row.pending_count,
         updated: fromMillis(row.updated),
         firstPublished: fromMillis(row.first_published),
+        retired: fromMillis(row.retired),
+        replacedBy: row.replaced_by,
+        retirementNotes: row.retirement_notes,
         metadata
     };
 }
