@@ -16,7 +16,10 @@ export function searchPublished({ type, query, limit, offset }) {
         `SELECT e.*, (
                 SELECT MAX(v.published) FROM extension_versions v
                 WHERE v.extension_id = e.id AND v.state = 'published'
-            ) AS updated
+            ) AS updated, (
+                SELECT MIN(v.published) FROM extension_versions v
+                WHERE v.extension_id = e.id
+            ) AS first_published
             FROM extensions e
             WHERE (? = '' OR type = ?)
                 AND (instr(lower(e.id), lower(?)) > 0

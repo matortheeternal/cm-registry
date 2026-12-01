@@ -84,7 +84,8 @@ function listExtensions(context) {
                 id: r.id,
                 type: r.type,
                 metadata: JSON.parse(r.metadata),
-                updated: r.updated
+                updated: r.updated,
+                firstPublished: r.first_published
             })),
         nextOffset: rows.length > limit ? offset + limit : null
     });
