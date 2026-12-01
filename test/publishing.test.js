@@ -287,6 +287,7 @@ test('public catalog filtering, pagination, semantic version ordering, ETags, un
     assert.equal(data.extensions.length, 1);
     assert.equal(data.extensions[0].id, 'demo');
     assert.equal(data.extensions[0].metadata.version, '1.10.0');
+    const updated = data.extensions[0].updated;
     r = await f.fetch('/v1/extensions?type=game&q=demo&limit=1', {
         headers: { 'if-none-match': etag }
     });
@@ -301,6 +302,7 @@ test('public catalog filtering, pagination, semantic version ordering, ETags, un
         data.versions.map(v => v.version),
         ['1.10.0', '1.2.0']
     );
+    assert.equal(updated, Math.max(...data.versions.map(v => v.published)));
     for (const path of ['/v1/extensions?limit=-1', '/v1/extensions?type=bad'])
         assert.equal((await f.fetch(path)).status, 400);
     for (const path of [

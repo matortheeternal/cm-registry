@@ -13,7 +13,11 @@ export function findPublic(id) {
 
 export function searchPublished({ type, query, limit, offset }) {
     return getDatabase().all(
-        `SELECT e.* FROM extensions e
+        `SELECT e.*, (
+                SELECT MAX(v.published) FROM extension_versions v
+                WHERE v.extension_id = e.id AND v.state = 'published'
+            ) AS updated
+            FROM extensions e
             WHERE (? = '' OR type = ?)
                 AND (instr(lower(e.id), lower(?)) > 0
                     OR instr(lower(e.metadata), lower(?)) > 0)

@@ -80,7 +80,12 @@ function listExtensions(context) {
     return cacheJSON(context, {
         extensions: rows
             .slice(0, limit)
-            .map(r => ({ id: r.id, type: r.type, metadata: JSON.parse(r.metadata) })),
+            .map(r => ({
+                id: r.id,
+                type: r.type,
+                metadata: JSON.parse(r.metadata),
+                updated: r.updated
+            })),
         nextOffset: rows.length > limit ? offset + limit : null
     });
 }
